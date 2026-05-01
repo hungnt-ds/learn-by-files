@@ -1,13 +1,15 @@
 import { Outlet, NavLink } from 'react-router-dom'
 import { BookOpen, PencilLine, FileCode } from 'lucide-react'
+import GithubAuth from '@/components/auth/GithubAuth'
+import RepoSelector from '@/components/github/RepoSelector'
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 export default function Layout() {
   return (
     <div className="min-h-screen w-full flex flex-col items-center p-4 md:p-8">
-      <header className="w-full max-w-6xl mb-8">
-        <motion.nav 
+      <header className="w-full max-w-6xl mb-8 relative z-50">
+        <motion.nav
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           className="glass rounded-2xl p-2 flex items-center justify-between"
@@ -21,9 +23,18 @@ export default function Layout() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 p-1">
-            <NavItem to="/knowledge" icon={<BookOpen size={18} />} label="Kiến thức" />
-            <NavItem to="/exercise" icon={<PencilLine size={18} />} label="Làm bài tập" />
+          <div className="flex items-center gap-4 p-1">
+            <div className="flex items-center gap-2">
+              <NavItem to="/knowledge" icon={<BookOpen size={18} />} label="Kiến thức" />
+              <NavItem to="/exercise" icon={<PencilLine size={18} />} label="Làm bài tập" />
+            </div>
+
+            <div className="h-6 w-px bg-white/10 mx-2" />
+
+            <div className="flex items-center gap-3">
+              <RepoSelector />
+              <GithubAuth />
+            </div>
           </div>
         </motion.nav>
       </header>
@@ -48,7 +59,7 @@ export default function Layout() {
 
 function NavItem({ to, icon, label }: { to: string, icon: React.ReactNode, label: string }) {
   return (
-    <NavLink 
+    <NavLink
       to={to}
       className={({ isActive }) => cn(
         "flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-300 relative group",
@@ -58,7 +69,7 @@ function NavItem({ to, icon, label }: { to: string, icon: React.ReactNode, label
       {({ isActive }) => (
         <>
           {isActive && (
-            <motion.div 
+            <motion.div
               layoutId="nav-pill"
               className="absolute inset-0 bg-white/10 rounded-xl"
               transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}

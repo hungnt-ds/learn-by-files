@@ -8,6 +8,54 @@ interface AddExerciseModalProps {
   onAdd: (data: any) => void
 }
 
+const SAMPLE_JSON = {
+  "title": "Bài tập tổng hợp mẫu",
+  "category": "Mẫu giao diện",
+  "questions": [
+    {
+      "questionText": "Hành tinh nào gần mặt trời nhất?",
+      "questionType": "Multiple Choice",
+      "option1": "Sao Kim",
+      "option2": "Sao Thủy",
+      "option3": "Trái Đất",
+      "option4": "Sao Hỏa",
+      "correctAnswer": "2",
+      "timeInSeconds": 30,
+      "answerExplanation": "Sao Thủy (Mercury) là hành tinh nằm gần Mặt Trời nhất trong Hệ Mặt Trời."
+    },
+    {
+      "questionText": "Những quốc gia nào sau đây thuộc Đông Nam Á?",
+      "questionType": "Checkbox",
+      "option1": "Việt Nam",
+      "option2": "Thái Lan",
+      "option3": "Nhật Bản",
+      "option4": "Lào",
+      "correctAnswer": "1,2,4",
+      "timeInSeconds": 45
+    },
+    {
+      "questionText": "Thủ đô của Pháp là gì?",
+      "questionType": "Fill-in-the-Blank",
+      "option1": "Paris",
+      "option2": "pa ri",
+      "timeInSeconds": 20
+    },
+    // {
+    //   "questionText": "Cảm nhận của bạn về công nghệ AI hiện nay?",
+    //   "questionType": "Open-Ended",
+    //   "timeInSeconds": 60
+    // },
+    // {
+    //   "questionText": "Bạn thích học qua hình thức nào nhất?",
+    //   "questionType": "Poll",
+    //   "option1": "Video",
+    //   "option2": "Đọc tài liệu",
+    //   "option3": "Thực hành",
+    //   "timeInSeconds": 30
+    // }
+  ]
+}
+
 export default function AddExerciseModal({ isOpen, onClose, onAdd }: AddExerciseModalProps) {
   const [jsonInput, setJsonInput] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -70,7 +118,15 @@ export default function AddExerciseModal({ isOpen, onClose, onAdd }: AddExercise
 
               <div className="p-6 flex-1 overflow-y-auto space-y-6">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-white/60">Dán mã JSON</label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-sm font-medium text-white/60">Dán mã JSON</label>
+                    <button
+                      onClick={() => setJsonInput(JSON.stringify(SAMPLE_JSON, null, 2))}
+                      className="text-xs text-brand hover:underline font-medium"
+                    >
+                      Dùng mẫu
+                    </button>
+                  </div>
                   <textarea
                     value={jsonInput}
                     onChange={(e) => setJsonInput(e.target.value)}

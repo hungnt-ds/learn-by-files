@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ExerciseRenderer from '@/components/exercise/ExerciseRenderer'
 import AddExerciseModal from '@/components/exercise/AddExerciseModal'
@@ -8,44 +8,85 @@ import { Plus, LayoutGrid, ArrowLeft } from 'lucide-react'
 
 import { IExerciseData } from '@/types/exercise'
 
-const INITIAL_EXERCISES: IExerciseData[] = [
-  {
-    id: '1',
-    title: "Kiến thức hệ mặt trời",
-    category: "Thiên văn học",
-    questions: [
-      {
-        questionText: "Hành tinh nào lớn nhất trong hệ mặt trời?",
-        questionType: "Multiple Choice",
-        option1: "Trái đất",
-        option2: "Sao hỏa",
-        option3: "Sao thủy",
-        option4: "Sao mộc",
-        option5: "Sao diêm vương",
-        correctAnswer: "4",
-        timeInSeconds: 20,
-        imageLink: "https://cdn.pixabay.com/photo/2014/09/08/09/24/solar-system-439046_1280.jpg",
-        answerExplanation: "Sao Mộc là hành tinh khí khổng lồ, chủ yếu là hydro và heli."
-      },
-      {
-        questionText: "Những hành tinh nào sau đây là hành tinh?",
-        questionType: "Checkbox",
-        option1: "Sao kim",
-        option2: "Sao hải vương",
-        option3: "Sao thiên vương",
-        option4: "Sao diêm vương",
-        correctAnswer: "1,2,3",
-        timeInSeconds: 45,
-        imageLink: "https://upload.wikimedia.org/wikipedia/commons/7/71/Protoplanetary-disk.jpg"
-      }
-    ]
-  }
-]
+const INITIAL_EXERCISES: IExerciseData[] = []
+
+import { useGitHub } from '@/lib/GitHubContext'
+import { githubService } from '@/lib/github'
 
 export default function ExercisePage() {
+  const { user, selectedRepo } = useGitHub()
   const [exercises, setExercises] = useState<IExerciseData[]>(INITIAL_EXERCISES)
   const [selectedExercise, setSelectedExercise] = useState<IExerciseData | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [syncedIds, setSyncedIds] = useState<string[]>(() => {
+    const saved = localStorage.getItem('synced_exercises')
+    return saved ? JSON.parse(saved) : []
+  })
+  const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    if (user && selectedRepo) {
+      loadExercisesFromGitHub()
+    }
+  }, [user, selectedRepo])
+
+  const loadExercisesFromGitHub = async () => {
+    if (!selectedRepo) return
+    setIsLoading(true)
+    try {
+      const cloudExercises = await githubService.getFiles(selectedRepo, 'exercises')
+      if (cloudExercises.length > 0) {
+        // Hợp nhất với bài tập hiện tại, ưu tiên bài tập từ cloud nếu trùng ID
+        setExercises(prev => {
+          const combined = [...prev]
+          cloudExercises.forEach(cloudEx => {
+            const index = combined.findIndex(ex => ex.id === cloudEx.id)
+            if (index > -1) {
+              combined[index] = cloudEx
+            } else {
+              combined.push(cloudEx)
+            }
+          })
+          return combined
+        })
+        
+        // Đánh dấu tất cả bài tập từ cloud là đã sync
+        const cloudIds = cloudExercises.map(ex => ex.id)
+        const newSyncedIds = [...new Set([...syncedIds, ...cloudIds])]
+        setSyncedIds(newSyncedIds)
+        localStorage.setItem('synced_exercises', JSON.stringify(newSyncedIds))
+      }
+    } catch (err) {
+      console.error("Failed to load cloud exercises:", err)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleSync = async (ex: IExerciseData) => {
+    if (!user || !selectedRepo) {
+      alert('Vui lòng kết nối GitHub và chọn Repository trước khi Sync!')
+      return
+    }
+
+    try {
+      const fileName = `exercises/${ex.title.toLowerCase().replace(/\s+/g, '-')}.json`
+      await githubService.saveFile(
+        selectedRepo,
+        fileName,
+        JSON.stringify(ex, null, 2),
+        `Sync exercise: ${ex.title}`
+      )
+      
+      const newSyncedIds = [...new Set([...syncedIds, ex.id])]
+      setSyncedIds(newSyncedIds)
+      localStorage.setItem('synced_exercises', JSON.stringify(newSyncedIds))
+      
+      alert(`Đã sync thành công bài tập "${ex.title}" lên GitHub!`)
+    } catch (err: any) {
+      alert(`Sync thất bại: ${err.message}`)
+    }
+  }
 
   const handleAddExercise = (data: any) => {
     const newExercise: IExerciseData = {
@@ -90,6 +131,13 @@ export default function ExercisePage() {
             </div>
 
             <div className="space-y-10">
+              {isLoading && (
+                <div className="flex items-center justify-center py-10 gap-3 text-brand">
+                  <div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin" />
+                  <span className="text-sm font-medium">Đang tải bài tập từ GitHub...</span>
+                </div>
+              )}
+
               {Object.entries(groupedExercises).map(([category, items]) => (
                 <CategoryGroup key={category} name={category}>
                   {items.map((ex) => (
@@ -98,6 +146,8 @@ export default function ExercisePage() {
                       title={ex.title}
                       questionCount={ex.questions.length}
                       onClick={() => setSelectedExercise(ex)}
+                      onSync={user && selectedRepo ? () => handleSync(ex) : undefined}
+                      isSynced={syncedIds.includes(ex.id)}
                     />
                   ))}
                 </CategoryGroup>
