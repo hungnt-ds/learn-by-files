@@ -9,6 +9,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  base: '/learn-by-files/',
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

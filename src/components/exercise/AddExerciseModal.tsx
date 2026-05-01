@@ -1,7 +1,6 @@
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Upload, FileJson, AlertCircle, Plus } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { X, Upload, AlertCircle, Plus } from 'lucide-react'
 
 interface AddExerciseModalProps {
   isOpen: boolean

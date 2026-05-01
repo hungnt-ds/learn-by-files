@@ -4,7 +4,7 @@ import ExerciseRenderer from '@/components/exercise/ExerciseRenderer'
 import AddExerciseModal from '@/components/exercise/AddExerciseModal'
 import CategoryGroup from '@/components/exercise/CategoryGroup'
 import ExerciseCard from '@/components/exercise/ExerciseCard'
-import { Play, Plus, LayoutGrid, ArrowLeft } from 'lucide-react'
+import { Plus, LayoutGrid, ArrowLeft } from 'lucide-react'
 
 import { IExerciseData } from '@/types/exercise'
 
